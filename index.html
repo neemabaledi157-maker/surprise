@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Une surprise pour toi</title>
+<title>Une surprise pour vous</title>
 <meta name="claude:search" content="Carte de vœux animée pour 2027. On touche un cadeau, un prénom apparaît avec des confettis et un message, puis on peut tirer une carte chance.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ i{position:fixed;top:-12px;width:9px;height:14px;animation:f 2.8s linear forward
 #end>:nth-child(2){animation-delay:1.2s}
 #end>:nth-child(3){animation-delay:2.6s}
 #end>:nth-child(n+4){animation-delay:4.2s}
+#end>#wa{animation-delay:.6s}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){#end>*{animation:none}}
 body{background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent);background-size:230px 230px}
@@ -42,7 +43,7 @@ body{background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radia
 <main>
 <section id="start">
 <h1>Une surprise vous attend</h1>
-<input id="name" aria-label="Ton prénom" placeholder="Votre prénom" maxlength="30">
+<input id="name" aria-label="Votre prénom" placeholder="Votre prénom" maxlength="30">
 <p id="warn" role="alert"></p>
 <p>Touchez le cadeau</p>
 <button id="gift" aria-label="Ouvrir le cadeau">🎁</button>
@@ -77,11 +78,13 @@ const reveal=()=>{
     document.body.append(c);setTimeout(()=>c.remove(),4000);
   }
 };
+try{speechSynthesis.getVoices()}catch(e){}
 function say(t){
   try{
     const u=new SpeechSynthesisUtterance(t);
-    u.lang='fr-FR';u.rate=.85;u.pitch=.8;
-    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr'));
+    u.lang='fr-FR';u.rate=.95;u.pitch=1;
+    const fr=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('fr'));
+    const v=fr.find(v=>/natural|neural|premium|enhanced|améliorée|google/i.test(v.name))||fr[0];
     if(v)u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
@@ -103,13 +106,13 @@ $('gift').onclick=()=>{
 };
 const three=[
 'Vous comptez plus que vous ne l’imaginez.',
-'Merci d’être resté près de moi, même dans les moments difficiles.',
+'Merci pour votre présence, même dans les moments difficiles.',
 'Que vos larmes d’hier deviennent vos sourires de demain.',
 'Votre présence est un cadeau que je n’oublie pas.',
 'Ne baissez pas les bras : votre plus belle victoire approche.',
 'Même loin des yeux, vous avez une place dans mon cœur.',
 'Que Dieu veille sur vous et sur toute votre famille.',
-'Vous avez déjà surmonté tant de choses. Soyez fier de vous.',
+'Vous avez déjà surmonté tant de choses. Quel beau chemin parcouru !',
 'Que cette année vous rende tout le bien que vous donnez.',
 'Il y a des personnes qu’on n’oublie jamais. Vous en faites partie.'
 ].sort(()=>Math.random()-.5).slice(0,3);
@@ -130,7 +133,7 @@ $('gift').addEventListener('click',()=>{
   try{
     const a=new (window.AudioContext||window.webkitAudioContext)();
     [523,659,784,659,880,784,1047].forEach((f,k)=>{
-      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+13+k*.22;
+      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+('speechSynthesis' in window?13:2.6)+k*.22;
       o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
       o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4);
     });
