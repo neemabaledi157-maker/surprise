@@ -43,18 +43,19 @@ body{background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radia
 <section id="start">
 <h1>Une surprise vous attend</h1>
 <input id="name" aria-label="Ton prénom" placeholder="Votre prénom" maxlength="30">
+<p id="warn" role="alert"></p>
 <p>Touchez le cadeau</p>
 <button id="gift" aria-label="Ouvrir le cadeau">🎁</button>
 </section>
 <section id="end" hidden>
 <h1 id="hello"></h1>
 <p><strong>De la part de Baledi 💝</strong></p>
-<p>Que 2027 vous apporte la santé, la réussite et la sérénité. Merci de faire partie de ma vie.</p>
+<p id="wish">Que 2027 vous apporte la santé, la réussite et la sérénité. Merci de faire partie de ma vie.</p>
 <p>Choisissez l’une de vos 3 cartes</p>
 <div id="draw"><button aria-label="Carte 1">🍀</button> <button aria-label="Carte 2">⭐</button> <button aria-label="Carte 3">💖</button></div>
 <p id="card" aria-live="polite"></p>
 <p id="count"></p>
-<p id="wa" hidden><a href="https://wa.me/243977300472?text=Bonne%20ann%C3%A9e%20Baledi%20!%20Merci%20pour%20la%20surprise%20%F0%9F%8E%89" target="_blank" rel="noopener" style="display:inline-block;background:var(--pink);color:var(--bg);font-weight:800;border-radius:999px;padding:14px 22px;text-decoration:none">Envoyer vos vœux à Baledi</a></p>
+<p id="wa" hidden><a href="https://wa.me/243977300472?text=Bonne%20ann%C3%A9e%20Ing%C3%A9nieur%20Baledi%20!%20Merci%20pour%20la%20surprise%20%F0%9F%8E%89" target="_blank" rel="noopener" style="display:inline-block;background:var(--pink);color:var(--bg);font-weight:800;border-radius:999px;padding:14px 22px;text-decoration:none">Envoyer vos vœux à l’Ingénieur Baledi</a></p>
 
 </section>
 </main>
@@ -86,10 +87,12 @@ function say(t){
   }catch(e){}
 }
 $('gift').onclick=()=>{
+  if(!(fromLink()||$('name').value.trim())){$('warn').textContent='Écrivez d’abord votre prénom pour ouvrir le cadeau.';$('name').focus();return}
+  $('warn').textContent='';
   say('Trois');
   setTimeout(()=>say('Deux'),800);
   setTimeout(()=>say('Un'),1600);
-  setTimeout(()=>say($('hello').textContent),2500);
+  setTimeout(()=>{say($('hello').textContent);say($('wish').textContent)},2500);
   const g=$('gift');
   g.style.cssText='color:var(--ink);font-family:Fraunces,serif;animation:none';
   g.textContent='3';
@@ -123,10 +126,11 @@ function boom(){
   },j*400);
 }
 $('gift').addEventListener('click',()=>{
+  if(!(fromLink()||$('name').value.trim()))return;
   try{
     const a=new (window.AudioContext||window.webkitAudioContext)();
     [523,659,784,659,880,784,1047].forEach((f,k)=>{
-      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+3.6+k*.22;
+      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+13+k*.22;
       o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
       o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4);
     });
