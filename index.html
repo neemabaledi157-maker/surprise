@@ -76,7 +76,20 @@ const reveal=()=>{
     document.body.append(c);setTimeout(()=>c.remove(),4000);
   }
 };
+function say(t){
+  try{
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='fr-FR';u.rate=.85;u.pitch=.8;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 $('gift').onclick=()=>{
+  say('Trois');
+  setTimeout(()=>say('Deux'),800);
+  setTimeout(()=>say('Un'),1600);
+  setTimeout(()=>say($('hello').textContent),2500);
   const g=$('gift');
   g.style.cssText='color:var(--ink);font-family:Fraunces,serif;animation:none';
   g.textContent='3';
@@ -113,7 +126,7 @@ $('gift').addEventListener('click',()=>{
   try{
     const a=new (window.AudioContext||window.webkitAudioContext)();
     [523,659,784,659,880,784,1047].forEach((f,k)=>{
-      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+k*.22;
+      const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+3.6+k*.22;
       o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
       o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4);
     });
