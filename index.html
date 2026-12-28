@@ -119,16 +119,35 @@ function volume(){
   const v=coupee?0:baisse?.12:.85;
   if(gain)gain.gain.value=v;else{trompette.volume=v;trompette.muted=coupee}
 }
+// feux d'artifice pendant toute la chanson
+let feux;
+function eclat(){
+  const x=8+Math.random()*84,y=6+Math.random()*60,r=80+Math.random()*90;
+  const couleur=['#ffc247','#ff5c8a','#5ce1c6','#fff6e8','#8ea2ff','#7dff8a'][Math.random()*6|0];
+  for(let k=0;k<36;k++){
+    const c=document.createElement('i'),a=k/36*6.283,d=k%2?r:r*.6;
+    c.style.cssText=`left:${x}%;top:${y}%;width:8px;height:8px;border-radius:50%;animation:none;background:${couleur};box-shadow:0 0 8px ${couleur}`;
+    document.body.append(c);
+    c.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+40}px) scale(.4)`,opacity:0}],{duration:1400,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'});
+    setTimeout(()=>c.remove(),1450);
+  }
+}
+function arreterFeux(){clearInterval(feux);feux=null}
+function lancerFeux(){
+  if(feux||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const salve=()=>{if(document.hidden)return;eclat();setTimeout(eclat,180);setTimeout(eclat,360)};
+  salve();feux=setInterval(salve,600);
+}
 function musique(){
   if(lancee)return;lancee=true;$('stop').hidden=false;
-  const simple=()=>{gain=null;volume();trompette.play().catch(()=>{lancee=false;$('stop').textContent='▶️ Jouer la musique'})};
+  const simple=()=>{gain=null;volume();trompette.play().then(lancerFeux).catch(()=>{lancee=false;$('stop').textContent='▶️ Jouer la musique'})};
   if(!ac||ac.state!=='running')return simple();
   ac.decodeAudioData(Uint8Array.from(atob(trompette.src.split(',')[1]),c=>c.charCodeAt(0)).buffer,buf=>{
     const src=ac.createBufferSource();src.buffer=buf;gain=ac.createGain();volume();
-    src.connect(gain).connect(ac.destination);src.onended=()=>{$('stop').hidden=true};src.start();
+    src.connect(gain).connect(ac.destination);src.onended=()=>{$('stop').hidden=true;arreterFeux()};src.start();lancerFeux();
   },simple);
 }
-trompette.onended=()=>{$('stop').hidden=true};
+trompette.onended=()=>{$('stop').hidden=true;arreterFeux()};
 $('stop').onclick=()=>{
   if(!lancee){$('stop').textContent='🔊 Couper la musique';return musique()}
   coupee=!coupee;volume();$('stop').textContent=coupee?'🔈 Remettre la musique':'🔊 Couper la musique';
